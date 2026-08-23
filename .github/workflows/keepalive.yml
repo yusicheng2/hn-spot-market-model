@@ -34,7 +34,7 @@ jobs:
 
           # 需要保活的 Streamlit 网址列表
           urls = [
-              "https://hn-spot-market-model.streamlit.app/"
+              "https://hn-spot-market-model-cfvh9y34jxxfiauzvawspv.streamlit.app/"
           ]
 
           async def visit(url):
