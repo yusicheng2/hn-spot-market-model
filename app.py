@@ -7,6 +7,18 @@ st.set_page_config(page_title="湖南园区光储充现货交易风险量化模�
 
 st.markdown('''
 <style>
+/* 调小右侧主标题、副标题字体以匹配全局版式 */
+.custom-main-title {
+    font-size: 1.8rem !important;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+}
+.custom-sub-title {
+    font-size: 1.3rem !important;
+    font-weight: bold;
+    margin-top: 1.5rem;
+    margin-bottom: 0.5rem;
+}
 div[data-testid="stMetricValue"] {
     font-size: 22px !important;
     white-space: normal !important;
@@ -17,7 +29,8 @@ div[data-testid="stMetricValue"] {
 </style>
 ''', unsafe_allow_html=True)
 
-st.title("⚡ 湖南省园区综合能源电价与现货交易风险量化模型 (第四监管周期专家版 v1.5)")
+# 替换原 st.title
+st.markdown('<div class="custom-main-title">⚡ 湖南省园区综合能源电价与现货交易风险量化模型 (第四监管周期专家版 v1.5)</div>', unsafe_allow_html=True)
 st.caption("v1.5 核心调优：修复风险引擎储能收益遗漏 ｜ 纳入园区让利双模式刚性扣减 ｜ 完善冰冻周/蒙特卡洛压力测试")
 st.markdown("---")
 
@@ -248,14 +261,16 @@ r2c2.metric("单月 VaR95 风险价值", f"{var95:.2f} 万元", f"单月P5极端
 r2c3.metric("冰冻周净收益", f"{ice_net_wan:.2f} 万元", "⚠️ 极端气象考验", delta_color="inverse")
 r2c4.metric("冰冻周收益缩水幅度", f"{ice_shrink:.1f} %", delta_color="inverse")
 
-st.markdown("### 📉 20年累计净现金流与投资回收轨迹")
+# 替换原 st.markdown("### ...")
+st.markdown('<div class="custom-sub-title">📉 20年累计净现金流与投资回收轨迹</div>', unsafe_allow_html=True)
 fig_cum = go.Figure(go.Scatter(x=list(range(1, 21)), y=cum_list, mode='lines+markers', name='累计净现金流', line=dict(color='#2563eb', width=2.5)))
 if capex > 0:
     fig_cum.add_hline(y=capex, line_dash="dash", line_color="red", annotation_text=f"初始总投资 ({capex:.1f} 万元)", annotation_position="bottom right")
 fig_cum.update_layout(height=380, xaxis_title="运营年份", yaxis_title="累计净现金流 (万元)", template="plotly_white", hovermode="x unified")
 st.plotly_chart(fig_cum, use_container_width=True)
 
-st.markdown(f"### 📈 湖南现货'鸭形曲线'与光伏余电价格对冲模拟 (综合折算上网价: {export_price_annual:.3f}元)")
+# 替换原 st.markdown("### ...")
+st.markdown(f'<div class="custom-sub-title">📈 湖南现货\'鸭形曲线\'与光伏余电价格对冲模拟 (综合折算上网价: {export_price_annual:.3f}元)</div>', unsafe_allow_html=True)
 fig_p = go.Figure(go.Scatter(y=spot_prices, mode='lines', name='现货节点日前电价', line=dict(color='#ef4444', width=1.2), opacity=0.7))
 if feed_mode == "竞价成功：80%机制电价 + 20%现货":
     fig_p.add_hline(y=mech_price, line_dash="dash", line_color="#16a34a", annotation_text=f"机制基准价 ({mech_price}元/kWh)")
@@ -263,7 +278,8 @@ fig_p.add_hline(y=price_valley, line_dash="dot", line_color="#f59e0b", annotatio
 fig_p.update_layout(height=380, xaxis_title="模拟小时 (连续30天)", yaxis_title="电价 (元/kWh)", template="plotly_white")
 st.plotly_chart(fig_p, use_container_width=True)
 
-st.markdown("### ⚖️ 首年收益构成与刚性扣减瀑布图")
+# 替换原 st.markdown("### ...")
+st.markdown('<div class="custom-sub-title">⚖️ 首年收益构成与刚性扣减瀑布图</div>', unsafe_allow_html=True)
 fig_w = go.Figure(go.Waterfall(
     name="年度收益流", orientation="v", measure=["relative", "relative", "relative", "relative", "relative", "relative", "relative", "total"],
     x=['光伏(含自用+上网)', '储能套利', '需量管理', '充电服务', '物理运维', '偏差罚款', '园区收益让渡', '年度净收益'],
@@ -275,7 +291,8 @@ st.plotly_chart(fig_w, use_container_width=True)
 
 # ================= 专家策略与法律边界分析报告 =================
 st.markdown("---")
-st.header("📜 专家策略与第四监管周期合规报告（2026年8月最新版）")
+# 替换原 st.header
+st.markdown('<div class="custom-main-title" style="margin-top: 1rem;">📜 专家策略与第四监管周期合规报告（2026年8月最新版）</div>', unsafe_allow_html=True)
 
 st.subheader("1. 收益分成条款的“倒挂陷阱”防控")
 if share_mode == "模式二：按定额折扣优惠":
