@@ -59,10 +59,10 @@ price_valley = st.sidebar.slider("午间低谷电价 (元/kWh)", 0.1, 0.6, 0.33,
 st.sidebar.subheader("3. 增量光伏余电上网价格模式 (二选一)")
 feed_mode = st.sidebar.radio(
     "光伏余电入市结算方案",
-    ["竞价成功：80%机制电价 + 20%现货", "未参与竞价：全额现货市场价"],
+    ["竞价成功：70%机制电价 + 30%现货", "未参与竞价：全额现货市场价"],
     help="竞价成功者享受机制电价；未竞价者余电全额按现货结算。"
 )
-mech_price = st.sidebar.number_input("机制电价 (元/kWh)", value=0.375, step=0.005)
+mech_price = st.sidebar.number_input("机制电价 (元/kWh，湖南光伏本轮出清价0.230，公示口径待正式发文)", value=0.230, step=0.005)
 spot_mean = st.sidebar.slider("现货日前均价期望 (元/kWh)", 0.01, 0.55, 0.10, 0.01)
 spot_sigma = st.sidebar.slider("现货价格波动率 (Sigma)", 0.05, 0.30, 0.15, 0.01)
 
@@ -158,8 +158,8 @@ def build_20y():
     cum, cum_share, payback, cum_list = 0.0, 0.0, None, []
     om_cost = (pv_cap * 3.5) + (ess_cap * 1.5) + (ev_cap * EV_COST / 10000.0 * 0.02) + (5.0 if capex > 0 else 0.0)
 
-    if feed_mode == "竞价成功：80%机制电价 + 20%现货":
-        export_price_annual = 0.8 * mech_price + 0.2 * spot_mean
+    if feed_mode == "竞价成功：70%机制电价 + 30%现货":
+        export_price_annual = 0.7 * mech_price + 0.3 * spot_mean
     else:
         export_price_annual = spot_mean
 
@@ -228,8 +228,8 @@ F_week = pv_cap * 1000.0 * (PV_HOURS / 365.0) * 7.0
 A_week = F_week * (1 - ice_pv_drop)
 surge_price = np.clip(spot_mean * (1 + ice_price_surge), 0.0, 1.5)
 
-if feed_mode == "竞价成功：80%机制电价 + 20%现货":
-    ice_pv_rev_yuan = A_week * 0.8 * mech_price + A_week * 0.2 * surge_price
+if feed_mode == "竞价成功：70%机制电价 + 30%现货":
+    ice_pv_rev_yuan = A_week * 0.7 * mech_price + A_week * 0.3 * surge_price
 else:
     ice_pv_rev_yuan = A_week * surge_price
     
@@ -272,7 +272,7 @@ st.plotly_chart(fig_cum, use_container_width=True)
 # 替换原 st.markdown("### ...")
 st.markdown(f'<div class="custom-sub-title">📈 湖南现货\'鸭形曲线\'与光伏余电价格对冲模拟 (综合折算上网价: {export_price_annual:.3f}元)</div>', unsafe_allow_html=True)
 fig_p = go.Figure(go.Scatter(y=spot_prices, mode='lines', name='现货节点日前电价', line=dict(color='#ef4444', width=1.2), opacity=0.7))
-if feed_mode == "竞价成功：80%机制电价 + 20%现货":
+if feed_mode == "竞价成功：70%机制电价 + 30%现货":
     fig_p.add_hline(y=mech_price, line_dash="dash", line_color="#16a34a", annotation_text=f"机制基准价 ({mech_price}元/kWh)")
 fig_p.add_hline(y=price_valley, line_dash="dot", line_color="#f59e0b", annotation_text=f"午间低谷电价 ({price_valley}元/kWh)")
 fig_p.update_layout(height=380, xaxis_title="模拟小时 (连续30天)", yaxis_title="电价 (元/kWh)", template="plotly_white")
@@ -303,7 +303,7 @@ else:
 
 st.subheader("2. 现货敞口对冲与机制电价规则")
 if "竞价成功" in feed_mode:
-    st.success(f"**✅ 稳健型结算**：当前严格落实了**光伏上网电量 80% 享受机制电价（{mech_price}元）**。这是抵御现货批发市场汛期超低价的唯一护城河。")
+    st.success(f"**✅ 稳健型结算**：当前严格落实了**光伏上网电量 70%（分布式上限，集中式60%）享受机制电价（{mech_price}元）**。这是抵御现货批发市场汛期超低价的唯一护城河。")
 else:
     st.warning(f"**⚠️ 激进型敞口**：**全现货结算**将导致汛期余电上网收益面临严重缩水。建议通过储能错峰放电、或尽快获取指标参与竞价。")
 
@@ -339,7 +339,7 @@ report_md = f'''# 湖南省园区综合能源电价与现货交易风险量化�
 
 ## 4. 合同风控与法律边界分析
 - **收益分成“倒挂”防范**：{"在EMC合同中须加入“兜底保障免除机制”，防范定额分成的断链风险。" if "定额" in share_mode else "电量比例分成相对稳健，实现了双方风险共担。"}
-- **现货敞口对冲**：{"稳健型：80% 机制电价有效对冲汛期负电价风险。" if "竞价成功" in feed_mode else "激进型：全现货敞口极高，需通过储能套利严格对冲。"}
+- **现货敞口对冲**：{"稳健型：70% 机制电价（分布式上限，集中式60%）有效对冲汛期负电价风险。" if "竞价成功" in feed_mode else "激进型：全现货敞口极高，需通过储能套利严格对冲。"}
 - **偏差罚金传导**：不可单方兜底偏差责任，因业主非计划限产引发的考核罚单应予以追偿。
 
 > 本测算模型参照2026年8月施行的最新湖南省政策文件及第四监管周期规则。测算结果供投资论证及风险对冲参考，实际结算以电力交易中心正式结算单为准。
